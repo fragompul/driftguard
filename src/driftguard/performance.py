@@ -20,6 +20,12 @@ def _binarize(scores: list[float], threshold: float = 0.5) -> list[int]:
 
 
 def accuracy(labels: list[int], scores: list[float], threshold: float = 0.5) -> float:
+    if not labels:
+        raise ValueError("accuracy requires at least one sample")
+    if len(labels) != len(scores):
+        raise ValueError(
+            f"labels and scores must have the same length ({len(labels)} vs {len(scores)})"
+        )
     predictions = _binarize(scores, threshold)
     correct = sum(1 for label, pred in zip(labels, predictions, strict=True) if label == pred)
     return correct / len(labels)
@@ -29,6 +35,13 @@ def auc(labels: list[int], scores: list[float]) -> float:
     """AUC via the rank-sum (Mann-Whitney U) identity -- no external
     dependency required.
     """
+
+    if not labels:
+        raise ValueError("auc requires at least one sample")
+    if len(labels) != len(scores):
+        raise ValueError(
+            f"labels and scores must have the same length ({len(labels)} vs {len(scores)})"
+        )
 
     n_pos = sum(labels)
     n_neg = len(labels) - n_pos

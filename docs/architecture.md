@@ -58,12 +58,11 @@ before enough labels arrive to measure the performance hit directly.
   fixed bins, which is what makes PSI directional and comparable across
   runs.
 - **AUC and accuracy are implemented from scratch** (rank-based
-  Mann-Whitney U for AUC) to keep the package free of a scikit-learn/numpy
-  dependency, matching the "hardened but minimal" philosophy used across
-  this portfolio's other projects.
+  Mann-Whitney U for AUC) to keep the package dependency-free, lightweight,
+  and deterministic for low-latency batch and streaming monitoring jobs.
 - **Alerting is a small interface (`NotificationChannel`), not a fixed
   set of integrations.** `DriftMonitor` only ever depends on `.send()`;
-  adding a Slack, PagerDuty, or internal-incident channel is a class with
+  adding a Slack, PagerDuty, or internal incident channel is a class with
   one method, with zero changes to the monitoring pipeline itself.
 - **The synthetic dataset generator exists so the whole pipeline —
   feature drift, prediction drift, performance drift, alerting — can be

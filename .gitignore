@@ -13,3 +13,8 @@ venv/
 .coverage
 htmlcov/
 .DS_Store
+
+# Credentials — never commit tokens or secrets
+*TOKEN*.txt
+*SECRET*.txt
+*.key

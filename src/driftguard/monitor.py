@@ -58,21 +58,24 @@ class DriftMonitor:
             reference_features, current_features, alpha=self.alpha, psi_threshold=self.psi_threshold
         )
 
-        prediction_result = None
+        prediction_result: PredictionDriftResult | None = None
         if reference_scores is not None and current_scores is not None:
             prediction_result = detect_prediction_drift(
                 reference_scores, current_scores, alpha=self.alpha, psi_threshold=self.psi_threshold
             )
 
-        performance_result = None
-        has_labels = reference_labels is not None and current_labels is not None
-        has_scores = reference_scores is not None and current_scores is not None
-        if has_labels and has_scores:
+        performance_result: PerformanceDriftResult | None = None
+        if (
+            reference_labels is not None
+            and current_labels is not None
+            and reference_scores is not None
+            and current_scores is not None
+        ):
             performance_result = detect_performance_drift(
-                reference_labels,  # type: ignore[arg-type]
-                reference_scores,  # type: ignore[arg-type]
-                current_labels,  # type: ignore[arg-type]
-                current_scores,  # type: ignore[arg-type]
+                reference_labels,
+                reference_scores,
+                current_labels,
+                current_scores,
                 metric=performance_metric,
                 threshold_drop=self.performance_drop_threshold,
             )
@@ -86,8 +89,10 @@ class DriftMonitor:
         return report
 
     def _dispatch_alerts(self, report: MonitoringReport) -> None:
+        from driftguard.alerts import Severity
+
         for result in report.drifted_features:
-            severity = "critical" if result.psi >= 2 * self.psi_threshold else "warning"
+            severity: Severity = "critical" if result.psi >= 2 * self.psi_threshold else "warning"
             self.alert_manager.dispatch(
                 Alert(
                     title=f"Feature drift detected: {result.feature}",

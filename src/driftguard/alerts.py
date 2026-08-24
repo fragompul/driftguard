@@ -11,9 +11,9 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
-Severity = str  # "info" | "warning" | "critical"
+Severity = Literal["info", "warning", "critical"]
 
 
 @dataclass
@@ -26,8 +26,7 @@ class Alert:
 
 class NotificationChannel(ABC):
     @abstractmethod
-    def send(self, alert: Alert) -> None:
-        raise NotImplementedError
+    def send(self, alert: Alert) -> None: ...
 
 
 class ConsoleChannel(NotificationChannel):

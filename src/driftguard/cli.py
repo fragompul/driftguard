@@ -36,8 +36,13 @@ def _print_report(report: MonitoringReport) -> None:
 
 
 def cmd_check(args: argparse.Namespace) -> None:
-    reference = load_features_csv(args.reference)
-    current = load_features_csv(args.current)
+    try:
+        reference = load_features_csv(args.reference)
+        current = load_features_csv(args.current)
+    except (ValueError, FileNotFoundError, OSError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(2)
+
     monitor = DriftMonitor(psi_threshold=args.psi_threshold, alpha=args.alpha)
     report = monitor.run(reference, current)
     _print_report(report)
@@ -67,18 +72,28 @@ def cmd_demo(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="driftguard")
+    parser = argparse.ArgumentParser(
+        prog="driftguard",
+        description="Production data/model drift monitoring for ML systems",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     check_p = sub.add_parser("check", help="Compare two CSV feature tables for drift")
     check_p.add_argument("reference", help="Path to the reference (baseline) CSV")
     check_p.add_argument("current", help="Path to the current (production) CSV")
-    check_p.add_argument("--alpha", type=float, default=0.01)
-    check_p.add_argument("--psi-threshold", type=float, default=0.2)
+    check_p.add_argument("--alpha", type=float, default=0.01, help="Significance level for KS test")
+    check_p.add_argument(
+        "--psi-threshold",
+        type=float,
+        default=0.2,
+        help="PSI threshold for drift (default: 0.2)",
+    )
     check_p.set_defaults(func=cmd_check)
 
     demo_p = sub.add_parser("demo", help="Run a full monitoring demo on synthetic credit data")
-    demo_p.add_argument("--n", type=int, default=2000)
+    demo_p.add_argument(
+        "--n", type=int, default=2000, help="Number of synthetic samples (default: 2000)"
+    )
     demo_p.set_defaults(func=cmd_demo)
 
     return parser

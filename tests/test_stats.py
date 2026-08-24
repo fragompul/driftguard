@@ -34,10 +34,18 @@ def test_ks_2sample_identical_samples_have_zero_statistic():
     assert result.p_value == pytest.approx(1.0, abs=1e-6)
 
 
+def test_ks_2sample_constant_samples():
+    sample1 = [5.0] * 50
+    sample2 = [5.0] * 50
+    result = ks_2sample(sample1, sample2)
+    assert result.statistic == 0.0
+    assert result.p_value == pytest.approx(1.0, abs=1e-6)
+
+
 def test_ks_2sample_rejects_empty_samples():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="non-empty samples"):
         ks_2sample([], [1.0, 2.0])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="non-empty samples"):
         ks_2sample([1.0], [])
 
 
@@ -62,5 +70,14 @@ def test_psi_is_large_for_shifted_distributions():
 
 
 def test_psi_rejects_empty_samples():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="non-empty samples"):
         population_stability_index([], [1.0])
+    with pytest.raises(ValueError, match="non-empty samples"):
+        population_stability_index([1.0], [])
+
+
+def test_psi_constant_samples():
+    sample1 = [10.0] * 100
+    sample2 = [10.0] * 100
+    psi = population_stability_index(sample1, sample2, bins=5)
+    assert psi == pytest.approx(0.0, abs=1e-4)

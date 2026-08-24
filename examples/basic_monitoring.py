@@ -31,15 +31,13 @@ def main() -> MonitoringReport:
     for result in report.feature_results:
         status = "DRIFTED" if result.drifted else "ok"
         print(
-            f"{result.feature:<20} psi={result.psi:.4f}  "
-            f"ks_p={result.ks_p_value:.6f}  [{status}]"
+            f"{result.feature:<20} psi={result.psi:.4f}  ks_p={result.ks_p_value:.6f}  [{status}]"
         )
 
     if report.performance_result:
         r = report.performance_result
         print(
-            f"\nModel AUC: {r.reference_value:.4f} -> {r.current_value:.4f} "
-            f"(degraded={r.degraded})"
+            f"\nModel AUC: {r.reference_value:.4f} -> {r.current_value:.4f} (degraded={r.degraded})"
         )
 
     print(f"\n{len(channel.sent)} alert(s) dispatched:")
